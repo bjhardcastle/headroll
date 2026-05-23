@@ -1,6 +1,47 @@
-This repository contains the processed data (.mat files) and Matlab functions/scripts for making all plots as they appear in the manuscript (tested on Matlab 2017a & later). 
+# Headroll
 
-1. Clone the repository or download as a .zip file and extract the contents.
-2. Run `makePlots.m` and the required folders will be added to path temporarily, then each of the `scripts\plot_*.m` files will be run in order.
-3. Each plot will appear on-screen as a new figure. It will automatically save to disk in a new directory `plots\`, then the figure will close. (note: plots containing all individual cycles may take a up to a minute to save)
-4. Details of the analysis can be found in `scripts\remake_*.m` files.
+This repository contains the processed data (`mat/*.mat`) and Python tools for
+regenerating the plots from the manuscript. The project is managed with
+[uv](https://docs.astral.sh/uv/).
+
+## Setup
+
+```sh
+uv sync
+```
+
+## Regenerate Plots
+
+```sh
+uv run headroll plots
+```
+
+The command writes PNG and PDF outputs to `plots/png/` and `plots/pdf/`, and
+writes Bode statistics tables to `plots/`.
+
+You can run a subset of the workflow:
+
+```sh
+uv run headroll plots --only chirp
+uv run headroll plots --only cycles
+uv run headroll plots --only slipspeed
+uv run headroll plots --only bode
+uv run headroll stats
+```
+
+For compatibility with the old MATLAB entrypoint, this also works:
+
+```sh
+uv run python make_plots.py
+```
+
+## Notes On Source Data
+
+The original MATLAB `remake_*.m` scripts referenced an external `Thesis_data/`
+tree that is not included in this repository. The Python workflow therefore
+rebuilds figures from the processed `.mat` files that are included here. The
+passive head model has been ported and can regenerate the model `.mat` files:
+
+```sh
+uv run headroll model
+```
