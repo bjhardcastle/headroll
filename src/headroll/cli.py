@@ -6,7 +6,9 @@ from typing import Sequence
 
 from .config import DEFAULT_PLOTS_DIR, PlotOptions
 from .model import HeadModelParams, save_model_mat_files
+from .model_fit import run_model_fit_analysis
 from .plots import run_selected_plots, write_bode_stats
+from .revision_analysis import DEFAULT_ANALYSIS_DIR, run_revision_analysis
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -49,6 +51,28 @@ def build_parser() -> argparse.ArgumentParser:
         help="Directory for DATA_model_*.mat outputs. Defaults to mat/.",
     )
 
+    analysis = subparsers.add_parser(
+        "analysis",
+        help="Write revision analysis tables under plots/analysis/",
+    )
+    analysis.add_argument(
+        "--output",
+        type=Path,
+        default=DEFAULT_ANALYSIS_DIR,
+        help="Directory for generated revision analysis CSV tables.",
+    )
+    analysis.add_argument(
+        "--model-bootstrap",
+        type=int,
+        default=200,
+        help="Bootstrap resamples for passive-model fit uncertainty.",
+    )
+    analysis.add_argument(
+        "--skip-model-fit",
+        action="store_true",
+        help="Write data-analysis tables only, without model-fit tables.",
+    )
+
     return parser
 
 
@@ -81,6 +105,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         print("Wrote model files:")
         for path in paths:
             print(path)
+        return 0
+
+    if args.command == "analysis":
+        paths = run_revision_analysis(output_dir=args.output)
+        if not args.skip_model_fit:
+            paths.extend(
+                run_model_fit_analysis(
+                    output_dir=args.output,
+                    n_bootstrap=args.model_bootstrap,
+                )
+            )
+        print(f"Wrote {len(paths)} analysis files to {Path(args.output).resolve()}")
         return 0
 
     parser.error(f"Unknown command: {args.command}")
