@@ -17,9 +17,6 @@ build/
 dist/
 *.egg-info/
 
-# Generated analysis output
-plots/
-
 # OS/editor noise
 .DS_Store
 .vscode/
